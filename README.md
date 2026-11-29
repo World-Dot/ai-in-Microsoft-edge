@@ -1,20 +1,294 @@
-# DeepSeek 浏览器助手 · DeepSeek Browser Assistant
+# DeepSeek Browser Assistant · DeepSeek 浏览器助手
 
 <p align="center">
   <img src="icons/icon128.png" width="88" height="88" alt="DeepSeek Browser Assistant">
 </p>
 
 <p align="center">
-  <strong>内置于 Microsoft Edge 侧边栏的 DeepSeek AI 助手<br>A DeepSeek AI assistant built into the Microsoft Edge side panel</strong>
+  <strong>A DeepSeek AI assistant built into the Microsoft Edge side panel<br>内置于 Microsoft Edge 侧边栏的 DeepSeek AI 助手</strong>
 </p>
 
 <p align="center">
-  <a href="#中文">中文</a> · <a href="#english">English</a>
+  <a href="#english">English</a> · <a href="#中文">中文</a>
 </p>
 
-> 产品形态参考了 [HoppouAI/OctoBrowser](https://github.com/HoppouAI/OctoBrowser) 的 AI 侧边栏思路。OctoBrowser 是基于 Electron 的独立浏览器；本项目是 **Manifest V3 Edge 扩展**，零依赖、零构建，加载解压目录即可使用。
->
 > Product ideas are inspired by [HoppouAI/OctoBrowser](https://github.com/HoppouAI/OctoBrowser). OctoBrowser is an Electron-based standalone browser; this project is a **Manifest V3 Edge extension** with no build step and no runtime dependencies.
+>
+> 产品形态参考了 [HoppouAI/OctoBrowser](https://github.com/HoppouAI/OctoBrowser) 的 AI 侧边栏思路。OctoBrowser 是基于 Electron 的独立浏览器；本项目是 **Manifest V3 Edge 扩展**，零依赖、零构建，加载解压目录即可使用。
+
+---
+
+<a id="english"></a>
+
+## English
+
+### Overview
+
+DeepSeek Browser Assistant brings the DeepSeek open-platform models into the native Microsoft Edge side panel. It can read the current page, explain selected text, search the web, and analyze your browsing history when you explicitly ask it to. The UI supports **Chinese / English**.
+
+- Models: `deepseek-flash`, `deepseek-v4-pro` (custom model names supported)
+- Streaming responses, visible reasoning, citations
+- Zero build: plain HTML / CSS / JavaScript
+- Data stays local by default
+
+### Features
+
+- **Native Edge side panel** — open from the toolbar or with `Ctrl+Shift+Y`.
+- **Streaming chat** — stop, regenerate, copy messages, copy code.
+- **Deep thinking** — collapsible reasoning with low / high / max effort.
+- **Current-page context** — one-click extraction of the main article text, with navigation, footers, sidebars, and ads removed.
+- **Ask about selected text** — a floating “Ask DeepSeek” button plus a right-click menu.
+- **Web search and page reading** — DeepSeek's built-in `deepseek_web_search` and `deepseek_read_url`, with citations.
+- **Browsing-history analysis (new)** — click the clock button in the composer to attach browser history for the last 24 hours, 7 days, 30 days, or all time. Choose up to 100 / 300 / 500 entries.
+- **Bilingual UI (new)** — Settings → Appearance → Language. Follow the browser, use Chinese, or use English. The selection pill, context menus, and action title follow the setting.
+- **Multi-chat history** — local storage, search, switch, delete one, clear all, export JSON.
+- **Settings** — API key, API endpoint, model, reasoning effort, page-context length, browsing-history range and cap, theme, language, system prompt, connection test.
+- **Light / dark / system theme**.
+
+### Screenshots
+
+| Welcome (English UI) | Chat with page + history context |
+| --- | --- |
+| <img src="screenshots/en-welcome.png" width="420" alt="English welcome"> | <img src="screenshots/en-chat.png" width="420" alt="English chat"> |
+
+| Settings: models and generation | Settings: browsing history and language |
+| --- | --- |
+| <img src="screenshots/en-settings.png" width="420" alt="English settings"> | <img src="screenshots/en-settings-history.png" width="420" alt="English history and language settings"> |
+
+### Install
+
+1. Open Edge and go to `edge://extensions/`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select this project folder (the folder containing `manifest.json`).
+4. Pin **DeepSeek Browser Assistant** to the toolbar.
+5. Click the toolbar icon or press `Ctrl+Shift+Y` to open the side panel.
+
+> Microsoft Edge 114 or later is required (`chrome.sidePanel`).
+
+### Get and configure an API key
+
+1. Sign in at the [DeepSeek Platform](https://platform.deepseek.com/).
+2. Create a key on the **API Keys** page (it looks like `sk-...`).
+3. Make sure your account has credit.
+4. Open the side panel → Settings (sliders icon) → paste the key → choose a model → **Test connection** → **Save settings**.
+
+### Usage
+
+#### Chat
+
+Type a question and press `Enter` to send; `Shift+Enter` inserts a newline. The send button becomes a stop button while a response is streaming.
+
+#### Current page
+
+Click the **book** button in the composer to attach the current page's main text. A page-context chip appears above the composer. Click the book button again or the chip's `×` to remove it.
+
+#### Selected text
+
+Select text on a page and click **Ask DeepSeek** in the floating pill, or use the right-click menu. The selection is added to your next message.
+
+#### Browsing history (new)
+
+1. Click the **clock** button in the composer. The extension reads browsing history for the configured range and attaches it to the current chat.
+2. A chip such as “Browsing history · Last 7 days · 128 items” appears above the composer.
+3. Every subsequent question in that chat includes the attached history until you remove the chip with `×`.
+4. The **Analyze browsing history** card on the welcome screen reads history and sends an analysis prompt automatically.
+
+Settings: **Settings → Browsing history**
+
+- **Range**: last 24 hours, last 7 days, last 30 days, or all history.
+- **Max items**: 100, 300, or 500 (default 300).
+- “All history” is still limited by the max-items cap; the chip shows “(truncated)” when the cap is reached.
+- Entries are deduplicated by URL, sorted by last visit, and include visit counts plus a top-sites summary.
+
+Privacy: history is read **only** when you click the clock button or the “Analyze browsing history” card. Nothing is read in the background. Attached history is stored in the chat and sent to DeepSeek with messages until you remove it or clear the chat. Browsing history can contain sensitive URLs — review the range and cap before attaching.
+
+#### Web search and deep thinking
+
+- **Globe button**: toggles web search (on by default). The model can use DeepSeek's server-side search and page reading; answers show sources at the bottom.
+- **Brain button**: toggles deep thinking. The reasoning is shown in a collapsible block above the answer; effort is configured in Settings.
+
+#### Chat history
+
+Click the **clock** icon in the header to search, switch, delete chats, or clear everything. Settings also lets you export chat history as JSON (API key excluded, attached browsing-history context included).
+
+#### UI language (new)
+
+**Settings → Appearance → Language**
+
+- **Follow browser** — choose Chinese or English based on Edge's UI language.
+- **Chinese** / **English** — pin the side-panel language.
+
+Click **Save settings**; the side panel reloads. If you have not customized the system prompt, the default prompt switches to the selected language; a customized prompt is preserved. The model's answer language is still determined by your question. The extension's name and description in Edge's extension manager use the browser UI language via `_locales`.
+
+#### Shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| Open / focus side panel | `Ctrl+Shift+Y` (macOS: `Command+Shift+Y`) |
+| Send | `Enter` |
+| New line | `Shift+Enter` |
+| Close settings / chat history | `Esc` |
+
+Change shortcuts at `edge://extensions/shortcuts`.
+
+### Data and privacy
+
+- **API key** stays in `chrome.storage.local` on this device and is sent only to the configured DeepSeek endpoint.
+- **Page content** is read and sent only when you click the book button, a summary card, or the selection/right-click actions.
+- **Selected text** is sent only when you trigger the pill or the context menu.
+- **Browsing history** is read only when you click the clock button or the “Analyze browsing history” card. Attached entries are stored in the chat and sent to DeepSeek with that chat's messages until removed.
+- **Chats** stay on this device; up to 50 conversations are kept.
+- **No analytics, telemetry, or third-party scripts.**
+- Exported JSON excludes the API key but includes chats and their browsing-history context.
+- API requests go directly to the configured DeepSeek endpoint (default `https://api.deepseek.com`).
+
+The API key is stored in plaintext in extension storage; be careful on shared machines. Large attached history increases token usage.
+
+See [PRIVACY.md](PRIVACY.md) for details.
+
+### Permissions
+
+| Permission | Why |
+| --- | --- |
+| `sidePanel` | Host the assistant in the Edge side panel |
+| `storage` | Save settings, chats, and pending selection actions locally |
+| `contextMenus` | Right-click actions for selected text and pages |
+| `clipboardWrite` | Copy answers and code |
+| `history` | Read browser history **only** when you click the history button (`chrome.history.search`) |
+| `https://*.deepseek.com/*` | Call the DeepSeek API |
+| Optional host permissions | Requested only if you change the API endpoint to a custom domain |
+| Content scripts (http/https) | Extract page text and show the “Ask DeepSeek” pill |
+
+The extension does **not** request the `tabs` permission and cannot enumerate your tabs or history in the background. History access goes through the explicit `history` permission and is triggered by user action.
+
+### How it works and file layout
+
+```text
+manifest.json              MV3 config: side panel, shortcut, menus, history permission, _locales
+background.js              Service worker: panel opening, menus, language-aware menu titles, pending actions
+content/selection.js       Page extraction + selection pill (Chinese/English)
+sidepanel.html             Side-panel markup
+sidepanel.css              Light/dark responsive styles
+sidepanel.js               Chat, streaming UI, settings, history, language
+lib/api.js                 DeepSeek Chat Completions client (SSE, errors)
+lib/history.js             chrome.history pagination, dedupe, stats, caps
+lib/i18n.js                Chinese source strings → English translations, static DOM translation
+lib/markdown.js            Safe dependency-free Markdown renderer
+lib/storage.js             Defaults, system prompts, chrome.storage helpers
+_locales/en/messages.json  Localized extension name/description
+_locales/zh_CN/messages.json
+icons/                     Extension icons
+screenshots/               README images
+README.md / PRIVACY.md
+```
+
+Request shape:
+
+```json
+{
+  "model": "deepseek-flash",
+  "messages": [
+    { "role": "system", "content": "…page context + <browsing_history>…" },
+    { "role": "user", "content": "…" }
+  ],
+  "stream": true,
+  "thinking": { "type": "enabled" },
+  "reasoning_effort": "high",
+  "tools": [
+    { "type": "deepseek_web_search" },
+    { "type": "deepseek_read_url" }
+  ]
+}
+```
+
+- SSE parsing handles `delta.reasoning_content`, `delta.content`, and the final chunk's `annotations`, `server_tool_calls`, and `usage`.
+- Browsing history is paginated via `chrome.history.search`, deduplicated by URL, sorted by last visit, and summarized by top domains.
+- Previous assistant `reasoning_content` and `server_tool_calls` are passed back for multi-turn tool continuity.
+- The UI uses Chinese source strings plus an English translation table; static HTML is translated once at startup, and changing languages reloads the panel.
+
+See the [DeepSeek API docs](https://api-docs.deepseek.com/) for exact fields.
+
+### Differences from OctoBrowser
+
+OctoBrowser is an **Electron browser** with the GitHub Copilot SDK and custom browser tools. This project is an **Edge extension** inspired by its AI sidebar, page summaries, page context, chat history, and themes. It differs in that:
+
+1. It uses the DeepSeek open-platform API instead of Copilot SDK/subscriptions.
+2. DeepSeek's Chat Completions API does not allow `deepseek_web_search` / `deepseek_read_url` to be mixed with custom function tools in one request. This extension prioritizes server-side web search and URL reading, so it does not offer autonomous clicking/scrolling.
+3. It adds browsing-history analysis and a bilingual UI.
+
+### Limitations
+
+- `edge://` pages, extension-store pages, PDF viewers, and other restricted pages cannot be read.
+- Page extraction is heuristic and may miss content on complex sites.
+- Pages open before the extension is installed need a reload so the content script can be injected.
+- “All history” is still capped by the max-items setting; the browser may also retain only a limited history period.
+- Attaching a large history significantly increases token usage; lower the range or cap.
+- Browsing history may contain sensitive URLs; review before attaching.
+- Changing the UI language reloads the side panel; an unsent draft may be lost.
+- The extension name/description in Edge's extension manager follows the browser UI language, not the in-panel language setting.
+- DeepSeek ignores `temperature` and other sampling parameters in thinking mode (this extension does not expose them).
+- Up to 50 chats are kept locally; saving fails with a warning if local storage is full.
+- The API key is stored in plaintext; not ideal for shared devices.
+- Custom `http://` API endpoints other than `localhost` / `127.0.0.1` generally cannot be granted host access; use `https://`.
+
+### FAQ
+
+**401 / invalid API key**  
+Check that the key is complete and active; use **Test connection** in Settings.
+
+**402 / insufficient balance**  
+Add credit on the DeepSeek platform.
+
+**429 / too many requests**  
+Retry later or reduce concurrency.
+
+**Side panel does not open**  
+Use Edge 114+; make sure the extension is enabled; check for shortcut conflicts at `edge://extensions/shortcuts`.
+
+**“Cannot read this page” from the book button**  
+Reload the page first. `edge://` pages, extension stores, and some PDF pages are restricted.
+
+**No browsing history or wrong count**  
+Check the range and max-items settings. Edge's own history retention settings may limit available data. If the `history` permission was not granted at install, re-enable the extension and grant it in `edge://extensions`.
+
+**History makes requests very large**  
+Set max items to 100 or use the last 24 hours; remove the history chip when it is no longer needed.
+
+**Language did not change**  
+Click **Save settings**; the panel reloads. The extension manager name follows the browser UI language, not the in-panel setting.
+
+**Custom API endpoint does not connect**  
+Use an OpenAI-compatible base URL. The browser will request host access on first use. Non-localhost `http://` endpoints generally cannot be granted; use `https://`.
+
+**Code changes do not take effect**  
+Refresh the extension at `edge://extensions/`; reload pages for content-script changes.
+
+### Development
+
+There is no build step. Reload the extension after editing files.
+
+- UI: `sidepanel.html` / `sidepanel.css` / `sidepanel.js`
+- API client: `lib/api.js`
+- Browsing history: `lib/history.js`
+- Translations: `lib/i18n.js` (add the new Chinese string to `EN_TEXT`; static HTML is translated automatically in English mode)
+- Markdown: `lib/markdown.js`
+- Content script: `content/selection.js`
+- Background: `background.js`
+- Manifest localization: `_locales/en/`, `_locales/zh_CN/`
+
+Debugging:
+
+1. `edge://extensions/` → extension card → **Service Worker** for the background console.
+2. Right-click the side panel → **Inspect** for side-panel DevTools.
+3. Use the page DevTools to inspect the content script's isolated world.
+
+### Credits and disclaimer
+
+- Product inspiration: [HoppouAI/OctoBrowser](https://github.com/HoppouAI/OctoBrowser)
+- Model service: [DeepSeek Platform](https://platform.deepseek.com/)
+- Side-panel API: [Microsoft Edge Extensions documentation](https://learn.microsoft.com/microsoft-edge/extensions/)
+
+This project is not affiliated with DeepSeek, Microsoft, or GitHub. Please follow DeepSeek's terms of service when using its API.
 
 ---
 
@@ -295,277 +569,3 @@ OctoBrowser 是内置 GitHub Copilot SDK 的 **Electron 浏览器**，AI 可以�
 - 侧边栏 API：[Microsoft Edge Extensions 文档](https://learn.microsoft.com/microsoft-edge/extensions/)
 
 本项目不是 DeepSeek、Microsoft 或 GitHub 的官方产品。使用 DeepSeek API 时请遵守其服务条款。
-
----
-
-<a id="english"></a>
-
-## English
-
-### Overview
-
-DeepSeek Browser Assistant brings the DeepSeek open-platform models into the native Microsoft Edge side panel. It can read the current page, explain selected text, search the web, and analyze your browsing history when you explicitly ask it to. The UI supports **Chinese / English**.
-
-- Models: `deepseek-flash`, `deepseek-v4-pro` (custom model names supported)
-- Streaming responses, visible reasoning, citations
-- Zero build: plain HTML / CSS / JavaScript
-- Data stays local by default
-
-### Features
-
-- **Native Edge side panel** — open from the toolbar or with `Ctrl+Shift+Y`.
-- **Streaming chat** — stop, regenerate, copy messages, copy code.
-- **Deep thinking** — collapsible reasoning with low / high / max effort.
-- **Current-page context** — one-click extraction of the main article text, with navigation, footers, sidebars, and ads removed.
-- **Ask about selected text** — a floating “Ask DeepSeek” button plus a right-click menu.
-- **Web search and page reading** — DeepSeek's built-in `deepseek_web_search` and `deepseek_read_url`, with citations.
-- **Browsing-history analysis (new)** — click the clock button in the composer to attach browser history for the last 24 hours, 7 days, 30 days, or all time. Choose up to 100 / 300 / 500 entries.
-- **Bilingual UI (new)** — Settings → Appearance → Language. Follow the browser, use Chinese, or use English. The selection pill, context menus, and action title follow the setting.
-- **Multi-chat history** — local storage, search, switch, delete one, clear all, export JSON.
-- **Settings** — API key, API endpoint, model, reasoning effort, page-context length, browsing-history range and cap, theme, language, system prompt, connection test.
-- **Light / dark / system theme**.
-
-### Screenshots
-
-| Welcome (English UI) | Chat with page + history context |
-| --- | --- |
-| <img src="screenshots/en-welcome.png" width="420" alt="English welcome"> | <img src="screenshots/en-chat.png" width="420" alt="English chat"> |
-
-| Settings: models and generation | Settings: browsing history and language |
-| --- | --- |
-| <img src="screenshots/en-settings.png" width="420" alt="English settings"> | <img src="screenshots/en-settings-history.png" width="420" alt="English history and language settings"> |
-
-### Install
-
-1. Open Edge and go to `edge://extensions/`.
-2. Enable **Developer mode**.
-3. Click **Load unpacked** and select this project folder (the folder containing `manifest.json`).
-4. Pin **DeepSeek Browser Assistant** to the toolbar.
-5. Click the toolbar icon or press `Ctrl+Shift+Y` to open the side panel.
-
-> Microsoft Edge 114 or later is required (`chrome.sidePanel`).
-
-### Get and configure an API key
-
-1. Sign in at the [DeepSeek Platform](https://platform.deepseek.com/).
-2. Create a key on the **API Keys** page (it looks like `sk-...`).
-3. Make sure your account has credit.
-4. Open the side panel → Settings (sliders icon) → paste the key → choose a model → **Test connection** → **Save settings**.
-
-### Usage
-
-#### Chat
-
-Type a question and press `Enter` to send; `Shift+Enter` inserts a newline. The send button becomes a stop button while a response is streaming.
-
-#### Current page
-
-Click the **book** button in the composer to attach the current page's main text. A page-context chip appears above the composer. Click the book button again or the chip's `×` to remove it.
-
-#### Selected text
-
-Select text on a page and click **Ask DeepSeek** in the floating pill, or use the right-click menu. The selection is added to your next message.
-
-#### Browsing history (new)
-
-1. Click the **clock** button in the composer. The extension reads browsing history for the configured range and attaches it to the current chat.
-2. A chip such as “Browsing history · Last 7 days · 128 items” appears above the composer.
-3. Every subsequent question in that chat includes the attached history until you remove the chip with `×`.
-4. The **Analyze browsing history** card on the welcome screen reads history and sends an analysis prompt automatically.
-
-Settings: **Settings → Browsing history**
-
-- **Range**: last 24 hours, last 7 days, last 30 days, or all history.
-- **Max items**: 100, 300, or 500 (default 300).
-- “All history” is still limited by the max-items cap; the chip shows “(truncated)” when the cap is reached.
-- Entries are deduplicated by URL, sorted by last visit, and include visit counts plus a top-sites summary.
-
-Privacy: history is read **only** when you click the clock button or the “Analyze browsing history” card. Nothing is read in the background. Attached history is stored in the chat and sent to DeepSeek with messages until you remove it or clear the chat. Browsing history can contain sensitive URLs — review the range and cap before attaching.
-
-#### Web search and deep thinking
-
-- **Globe button**: toggles web search (on by default). The model can use DeepSeek's server-side search and page reading; answers show sources at the bottom.
-- **Brain button**: toggles deep thinking. The reasoning is shown in a collapsible block above the answer; effort is configured in Settings.
-
-#### Chat history
-
-Click the **clock** icon in the header to search, switch, delete chats, or clear everything. Settings also lets you export chat history as JSON (API key excluded, attached browsing-history context included).
-
-#### UI language (new)
-
-**Settings → Appearance → Language**
-
-- **Follow browser** — choose Chinese or English based on Edge's UI language.
-- **Chinese** / **English** — pin the side-panel language.
-
-Click **Save settings**; the side panel reloads. If you have not customized the system prompt, the default prompt switches to the selected language; a customized prompt is preserved. The model's answer language is still determined by your question. The extension's name and description in Edge's extension manager use the browser UI language via `_locales`.
-
-#### Shortcuts
-
-| Action | Shortcut |
-| --- | --- |
-| Open / focus side panel | `Ctrl+Shift+Y` (macOS: `Command+Shift+Y`) |
-| Send | `Enter` |
-| New line | `Shift+Enter` |
-| Close settings / chat history | `Esc` |
-
-Change shortcuts at `edge://extensions/shortcuts`.
-
-### Data and privacy
-
-- **API key** stays in `chrome.storage.local` on this device and is sent only to the configured DeepSeek endpoint.
-- **Page content** is read and sent only when you click the book button, a summary card, or the selection/right-click actions.
-- **Selected text** is sent only when you trigger the pill or the context menu.
-- **Browsing history** is read only when you click the clock button or the “Analyze browsing history” card. Attached entries are stored in the chat and sent to DeepSeek with that chat's messages until removed.
-- **Chats** stay on this device; up to 50 conversations are kept.
-- **No analytics, telemetry, or third-party scripts.**
-- Exported JSON excludes the API key but includes chats and their browsing-history context.
-- API requests go directly to the configured DeepSeek endpoint (default `https://api.deepseek.com`).
-
-The API key is stored in plaintext in extension storage; be careful on shared machines. Large attached history increases token usage.
-
-See [PRIVACY.md](PRIVACY.md) for details.
-
-### Permissions
-
-| Permission | Why |
-| --- | --- |
-| `sidePanel` | Host the assistant in the Edge side panel |
-| `storage` | Save settings, chats, and pending selection actions locally |
-| `contextMenus` | Right-click actions for selected text and pages |
-| `clipboardWrite` | Copy answers and code |
-| `history` | Read browser history **only** when you click the history button (`chrome.history.search`) |
-| `https://*.deepseek.com/*` | Call the DeepSeek API |
-| Optional host permissions | Requested only if you change the API endpoint to a custom domain |
-| Content scripts (http/https) | Extract page text and show the “Ask DeepSeek” pill |
-
-The extension does **not** request the `tabs` permission and cannot enumerate your tabs or history in the background. History access goes through the explicit `history` permission and is triggered by user action.
-
-### How it works and file layout
-
-```text
-manifest.json              MV3 config: side panel, shortcut, menus, history permission, _locales
-background.js              Service worker: panel opening, menus, language-aware menu titles, pending actions
-content/selection.js       Page extraction + selection pill (Chinese/English)
-sidepanel.html             Side-panel markup
-sidepanel.css              Light/dark responsive styles
-sidepanel.js               Chat, streaming UI, settings, history, language
-lib/api.js                 DeepSeek Chat Completions client (SSE, errors)
-lib/history.js             chrome.history pagination, dedupe, stats, caps
-lib/i18n.js                Chinese source strings → English translations, static DOM translation
-lib/markdown.js            Safe dependency-free Markdown renderer
-lib/storage.js             Defaults, system prompts, chrome.storage helpers
-_locales/en/messages.json  Localized extension name/description
-_locales/zh_CN/messages.json
-icons/                     Extension icons
-screenshots/               README images
-README.md / PRIVACY.md
-```
-
-Request shape:
-
-```json
-{
-  "model": "deepseek-flash",
-  "messages": [
-    { "role": "system", "content": "…page context + <browsing_history>…" },
-    { "role": "user", "content": "…" }
-  ],
-  "stream": true,
-  "thinking": { "type": "enabled" },
-  "reasoning_effort": "high",
-  "tools": [
-    { "type": "deepseek_web_search" },
-    { "type": "deepseek_read_url" }
-  ]
-}
-```
-
-- SSE parsing handles `delta.reasoning_content`, `delta.content`, and the final chunk's `annotations`, `server_tool_calls`, and `usage`.
-- Browsing history is paginated via `chrome.history.search`, deduplicated by URL, sorted by last visit, and summarized by top domains.
-- Previous assistant `reasoning_content` and `server_tool_calls` are passed back for multi-turn tool continuity.
-- The UI uses Chinese source strings plus an English translation table; static HTML is translated once at startup, and changing languages reloads the panel.
-
-See the [DeepSeek API docs](https://api-docs.deepseek.com/) for exact fields.
-
-### Differences from OctoBrowser
-
-OctoBrowser is an **Electron browser** with the GitHub Copilot SDK and custom browser tools. This project is an **Edge extension** inspired by its AI sidebar, page summaries, page context, chat history, and themes. It differs in that:
-
-1. It uses the DeepSeek open-platform API instead of Copilot SDK/subscriptions.
-2. DeepSeek's Chat Completions API does not allow `deepseek_web_search` / `deepseek_read_url` to be mixed with custom function tools in one request. This extension prioritizes server-side web search and URL reading, so it does not offer autonomous clicking/scrolling.
-3. It adds browsing-history analysis and a bilingual UI.
-
-### Limitations
-
-- `edge://` pages, extension-store pages, PDF viewers, and other restricted pages cannot be read.
-- Page extraction is heuristic and may miss content on complex sites.
-- Pages open before the extension is installed need a reload so the content script can be injected.
-- “All history” is still capped by the max-items setting; the browser may also retain only a limited history period.
-- Attaching a large history significantly increases token usage; lower the range or cap.
-- Browsing history may contain sensitive URLs; review before attaching.
-- Changing the UI language reloads the side panel; an unsent draft may be lost.
-- The extension name/description in Edge's extension manager follows the browser UI language, not the in-panel language setting.
-- DeepSeek ignores `temperature` and other sampling parameters in thinking mode (this extension does not expose them).
-- Up to 50 chats are kept locally; saving fails with a warning if local storage is full.
-- The API key is stored in plaintext; not ideal for shared devices.
-- Custom `http://` API endpoints other than `localhost` / `127.0.0.1` generally cannot be granted host access; use `https://`.
-
-### FAQ
-
-**401 / invalid API key**  
-Check that the key is complete and active; use **Test connection** in Settings.
-
-**402 / insufficient balance**  
-Add credit on the DeepSeek platform.
-
-**429 / too many requests**  
-Retry later or reduce concurrency.
-
-**Side panel does not open**  
-Use Edge 114+; make sure the extension is enabled; check for shortcut conflicts at `edge://extensions/shortcuts`.
-
-**“Cannot read this page” from the book button**  
-Reload the page first. `edge://` pages, extension stores, and some PDF pages are restricted.
-
-**No browsing history or wrong count**  
-Check the range and max-items settings. Edge's own history retention settings may limit available data. If the `history` permission was not granted at install, re-enable the extension and grant it in `edge://extensions`.
-
-**History makes requests very large**  
-Set max items to 100 or use the last 24 hours; remove the history chip when it is no longer needed.
-
-**Language did not change**  
-Click **Save settings**; the panel reloads. The extension manager name follows the browser UI language, not the in-panel setting.
-
-**Custom API endpoint does not connect**  
-Use an OpenAI-compatible base URL. The browser will request host access on first use. Non-localhost `http://` endpoints generally cannot be granted; use `https://`.
-
-**Code changes do not take effect**  
-Refresh the extension at `edge://extensions/`; reload pages for content-script changes.
-
-### Development
-
-There is no build step. Reload the extension after editing files.
-
-- UI: `sidepanel.html` / `sidepanel.css` / `sidepanel.js`
-- API client: `lib/api.js`
-- Browsing history: `lib/history.js`
-- Translations: `lib/i18n.js` (add the new Chinese string to `EN_TEXT`; static HTML is translated automatically in English mode)
-- Markdown: `lib/markdown.js`
-- Content script: `content/selection.js`
-- Background: `background.js`
-- Manifest localization: `_locales/en/`, `_locales/zh_CN/`
-
-Debugging:
-
-1. `edge://extensions/` → extension card → **Service Worker** for the background console.
-2. Right-click the side panel → **Inspect** for side-panel DevTools.
-3. Use the page DevTools to inspect the content script's isolated world.
-
-### Credits and disclaimer
-
-- Product inspiration: [HoppouAI/OctoBrowser](https://github.com/HoppouAI/OctoBrowser)
-- Model service: [DeepSeek Platform](https://platform.deepseek.com/)
-- Side-panel API: [Microsoft Edge Extensions documentation](https://learn.microsoft.com/microsoft-edge/extensions/)
-
-This project is not affiliated with DeepSeek, Microsoft, or GitHub. Please follow DeepSeek's terms of service when using its API.
