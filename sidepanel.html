@@ -115,14 +115,19 @@
         <button id="btn-history" class="icon-btn" type="button" title="历史记录" aria-label="历史记录">
           <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
         </button>
-        <button id="btn-new" class="icon-btn" type="button" title="新对话" aria-label="新对话">
-          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-        </button>
-        <button id="btn-settings" class="icon-btn" type="button" title="设置" aria-label="设置">
-          <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
-        </button>
       </div>
     </header>
+
+    <div class="quick-actions">
+      <button id="btn-new" class="quick-btn quick-btn-primary" type="button" title="新对话" aria-label="新对话">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+        <span>新对话</span>
+      </button>
+      <button id="btn-settings" class="quick-btn" type="button" title="设置" aria-label="设置">
+        <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        <span>设置</span>
+      </button>
+    </div>
 
     <div id="api-banner" class="banner hidden">
       <svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg>
@@ -146,6 +151,9 @@
             <button id="btn-attach-page" class="tool-btn" type="button" title="附带当前网页内容">
               <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
             </button>
+            <button id="btn-browse-history" class="tool-btn" type="button" title="附加浏览历史">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            </button>
             <button id="btn-web-search" class="tool-btn" type="button" title="联网搜索（默认开启）">
               <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
             </button>
@@ -162,7 +170,6 @@
           </div>
         </div>
       </div>
-      <p class="composer-note">内容由 AI 生成，请自行核实 · 数据仅保存在本机</p>
     </div>
   </div>
 
@@ -281,7 +288,38 @@
         </section>
 
         <section class="settings-section">
+          <h3>浏览历史</h3>
+          <label class="field">
+            <span class="field-label">读取范围</span>
+            <select id="history-range-select">
+              <option value="1">最近 24 小时</option>
+              <option value="7">最近 7 天</option>
+              <option value="30">最近 30 天</option>
+              <option value="all">全部历史</option>
+            </select>
+            <span class="field-hint">只有在你点击输入框的时钟按钮时才会读取浏览历史；附加的记录会随问题发送给 DeepSeek。</span>
+          </label>
+          <label class="field">
+            <span class="field-label">最多附加条数</span>
+            <select id="history-max-select">
+              <option value="100">100 条</option>
+              <option value="300">300 条</option>
+              <option value="500">500 条</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="settings-section">
           <h3>外观</h3>
+          <label class="field">
+            <span class="field-label">语言</span>
+            <select id="language-select">
+              <option value="auto">跟随浏览器</option>
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+            </select>
+            <span class="field-hint">修改后点击“保存设置”，界面会重新加载。</span>
+          </label>
           <div class="segmented" role="group" aria-label="主题">
             <button type="button" data-theme-choice="auto">跟随系统</button>
             <button type="button" data-theme-choice="light">浅色</button>
@@ -308,7 +346,7 @@
               清空历史
             </button>
           </div>
-          <p class="about">DeepSeek 浏览器助手 v1.0.0 · 非 DeepSeek / Microsoft 官方产品</p>
+          <p class="about" id="about-text">DeepSeek 浏览器助手 v1.1.0 · 非 DeepSeek / Microsoft 官方产品</p>
         </section>
 
         <div id="test-result" class="test-result hidden"></div>

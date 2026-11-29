@@ -14,6 +14,41 @@ const MENU = {
 
 const SESSION_KEY = 'pendingAction';
 
+const MENU_TEXT = {
+  zh: {
+    selection: '询问 DeepSeek：“%s”',
+    summarize: '用 DeepSeek 总结此页',
+    open: '打开 DeepSeek 助手',
+    actionTitle: '打开 DeepSeek 助手',
+  },
+  en: {
+    selection: 'Ask DeepSeek about “%s”',
+    summarize: 'Summarize this page with DeepSeek',
+    open: 'Open DeepSeek Assistant',
+    actionTitle: 'Open DeepSeek Assistant',
+  },
+};
+
+function resolveMenuLanguage(setting) {
+  if (setting === 'zh' || setting === 'en') return setting;
+  let ui = '';
+  try {
+    ui = chrome.i18n?.getUILanguage?.() || '';
+  } catch {
+    ui = '';
+  }
+  return String(ui).toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+async function currentMenuLanguage() {
+  try {
+    const stored = await chrome.storage.local.get('settings');
+    return resolveMenuLanguage(stored?.settings?.language);
+  } catch {
+    return resolveMenuLanguage('auto');
+  }
+}
+
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
   .catch(() => {
@@ -21,28 +56,53 @@ chrome.sidePanel
   });
 
 chrome.runtime.onInstalled.addListener(() => {
-  createMenus();
+  // Create menus immediately with the browser language, then refine them with
+  // the in-app language once settings have been read.
+  createMenus(resolveMenuLanguage('auto'));
+  refreshMenus();
 });
 
 chrome.runtime.onStartup.addListener(() => {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  createMenus(resolveMenuLanguage('auto'));
+  refreshMenus();
 });
 
-function createMenus() {
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes.settings) return;
+  const previous = resolveMenuLanguage(changes.settings.oldValue?.language);
+  const next = resolveMenuLanguage(changes.settings.newValue?.language);
+  if (previous !== next) refreshMenus();
+});
+
+async function refreshMenus() {
+  const language = await currentMenuLanguage();
+  createMenus(language);
+  try {
+    await chrome.action.setTitle({
+      title: (MENU_TEXT[language] || MENU_TEXT.en).actionTitle,
+    });
+  } catch {
+    // ignore
+  }
+}
+
+function createMenus(language) {
+  const text = MENU_TEXT[language] || MENU_TEXT.en;
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU.selection,
-      title: '询问 DeepSeek：“%s”',
+      title: text.selection,
       contexts: ['selection'],
     });
     chrome.contextMenus.create({
       id: MENU.summarize,
-      title: '用 DeepSeek 总结此页',
+      title: text.summarize,
       contexts: ['page'],
     });
     chrome.contextMenus.create({
       id: MENU.open,
-      title: '打开 DeepSeek 助手',
+      title: text.open,
       contexts: ['page'],
     });
   });

@@ -193,7 +193,7 @@ svg.icon {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 1px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -222,6 +222,61 @@ svg.icon {
 .icon-btn .icon {
   width: 16px;
   height: 16px;
+}
+
+.quick-actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 10px 0;
+}
+
+.quick-btn {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 650;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.14s ease, border-color 0.14s ease,
+    color 0.14s ease, transform 0.1s ease, filter 0.14s ease;
+}
+
+.quick-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.quick-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.quick-btn:active {
+  transform: scale(0.98);
+}
+
+.quick-btn-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #5c7aff 0%, #4d6bfe 60%, #7c5cff 100%);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(77, 107, 254, 0.3);
+}
+
+.quick-btn-primary:hover {
+  border-color: transparent;
+  background: linear-gradient(135deg, #5c7aff 0%, #4d6bfe 60%, #7c5cff 100%);
+  color: #fff;
+  filter: brightness(1.05);
 }
 
 .model-select {
@@ -1044,6 +1099,21 @@ svg.icon {
   transform: translateY(0);
 }
 
+.welcome-card.wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.welcome-card .card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
 .welcome-card .card-icon {
   width: 26px;
   height: 26px;
@@ -1267,6 +1337,11 @@ svg.icon {
   color: var(--text);
 }
 
+.tool-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .tool-btn.active {
   background: var(--accent-soft);
   color: var(--accent);
@@ -1331,13 +1406,6 @@ svg.icon {
 
 .send-btn.is-stop .stop-icon {
   display: block;
-}
-
-.composer-note {
-  margin: 5px 0 0;
-  color: var(--faint);
-  font-size: 9px;
-  text-align: center;
 }
 
 /* --------------------------------------------------------------------------
@@ -2055,7 +2123,7 @@ svg.icon {
   }
 
   .header-right {
-    gap: 0;
+    gap: 2px;
   }
 
   .icon-btn {

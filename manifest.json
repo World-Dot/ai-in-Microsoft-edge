@@ -1,15 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "DeepSeek 浏览器助手",
-  "short_name": "DeepSeek 助手",
-  "version": "1.0.0",
-  "description": "内置在 Edge 侧边栏的 DeepSeek AI 助手：网页问答与摘要、划词提问、联网搜索、聊天历史。",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_extShortName__",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
   "minimum_chrome_version": "114",
   "permissions": [
     "sidePanel",
     "storage",
     "contextMenus",
-    "clipboardWrite"
+    "clipboardWrite",
+    "history"
   ],
   "host_permissions": [
     "https://api.deepseek.com/*",
@@ -27,7 +29,7 @@
     "default_path": "sidepanel.html"
   },
   "action": {
-    "default_title": "打开 DeepSeek 助手",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -60,7 +62,7 @@
         "default": "Ctrl+Shift+Y",
         "mac": "Command+Shift+Y"
       },
-      "description": "打开 DeepSeek 助手"
+      "description": "__MSG_commandDescription__"
     }
   }
 }

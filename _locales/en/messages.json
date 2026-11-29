@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "DeepSeek Browser Assistant"
+  },
+  "extShortName": {
+    "message": "DeepSeek AI"
+  },
+  "extDescription": {
+    "message": "DeepSeek AI in your Edge side panel: page Q&A, summaries, selection help, web search and history. Bilingual UI."
+  },
+  "actionTitle": {
+    "message": "Open DeepSeek Assistant"
+  },
+  "commandDescription": {
+    "message": "Open DeepSeek Assistant"
+  }
+}

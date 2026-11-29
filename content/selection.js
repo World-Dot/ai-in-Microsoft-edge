@@ -46,12 +46,82 @@
     `#${HOST_ID}`,
   ].join(',');
 
+  const PILL_STRINGS = {
+    zh: {
+      ask: '问 DeepSeek',
+      title: '让 DeepSeek 解释或回答选中内容',
+      aria: '问 DeepSeek 关于选中内容',
+      notice: '请点击工具栏图标',
+    },
+    en: {
+      ask: 'Ask DeepSeek',
+      title: 'Ask DeepSeek about the selected text',
+      aria: 'Ask DeepSeek about the selected text',
+      notice: 'Click the toolbar icon',
+    },
+  };
+
   let pillHost = null;
   let pillShadow = null;
   let pillLabel = null;
+  let pillButton = null;
+  let pillState = 'ask';
+  let uiLang = resolvePillLanguage('auto');
   let lastSelectionText = '';
   let lastSelectionRect = null;
   let hideTimer = 0;
+
+  function resolvePillLanguage(setting) {
+    if (setting === 'zh' || setting === 'en') return setting;
+    let ui = '';
+    try {
+      ui = chrome.i18n?.getUILanguage?.() || navigator.language || '';
+    } catch {
+      ui = '';
+    }
+    return String(ui).toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  }
+
+  function pillStrings() {
+    return PILL_STRINGS[uiLang] || PILL_STRINGS.en;
+  }
+
+  function applyPillLanguage() {
+    if (!pillButton) return;
+    const strings = pillStrings();
+    pillButton.title = strings.title;
+    pillButton.setAttribute('aria-label', strings.aria);
+    if (pillLabel) {
+      pillLabel.textContent =
+        pillState === 'notice' ? strings.notice : strings.ask;
+    }
+    if (
+      lastSelectionRect &&
+      pillHost &&
+      pillHost.style.display !== 'none'
+    ) {
+      positionPill(lastSelectionRect);
+    }
+  }
+
+  function loadPillLanguage() {
+    try {
+      chrome.storage.local
+        .get('settings')
+        .then((data) => {
+          uiLang = resolvePillLanguage(data?.settings?.language);
+          applyPillLanguage();
+        })
+        .catch(() => {});
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local' || !changes.settings) return;
+        uiLang = resolvePillLanguage(changes.settings.newValue?.language);
+        applyPillLanguage();
+      });
+    } catch {
+      // storage unavailable
+    }
+  }
 
   /* ------------------------------------------------------------------ */
   /* Page extraction                                                     */
@@ -318,15 +388,17 @@
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.title = '让 DeepSeek 解释或回答选中内容';
-    button.setAttribute('aria-label', '问 DeepSeek 关于选中内容');
+    pillButton = button;
+    button.title = pillStrings().title;
+    button.setAttribute('aria-label', pillStrings().aria);
 
     const spark = document.createElement('span');
     spark.className = 'spark';
     spark.textContent = '✦';
 
     pillLabel = document.createElement('span');
-    pillLabel.textContent = '问 DeepSeek';
+    pillLabel.textContent =
+      pillState === 'notice' ? pillStrings().notice : pillStrings().ask;
 
     button.append(spark, pillLabel);
 
@@ -414,7 +486,8 @@
     if (!visible) return;
 
     ensurePill();
-    pillLabel.textContent = '问 DeepSeek';
+    pillState = 'ask';
+    pillLabel.textContent = pillStrings().ask;
     lastSelectionRect = rect;
     positionPill(rect);
   }
@@ -473,7 +546,8 @@
             return;
           }
           if (response && response.ok && response.opened === false) {
-            if (pillLabel) pillLabel.textContent = '请点击工具栏图标';
+            pillState = 'notice';
+            if (pillLabel) pillLabel.textContent = pillStrings().notice;
             positionPill(lastSelectionRect);
             window.setTimeout(hidePill, 3200);
             return;
@@ -533,6 +607,8 @@
   /* ------------------------------------------------------------------ */
   /* Messages from the side panel                                        */
   /* ------------------------------------------------------------------ */
+
+  loadPillLanguage();
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === 'EXTRACT_PAGE') {

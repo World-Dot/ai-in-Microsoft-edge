@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "DeepSeek 浏览器助手"
+  },
+  "extShortName": {
+    "message": "DeepSeek 助手"
+  },
+  "extDescription": {
+    "message": "内置在 Edge 侧边栏的 DeepSeek AI 助手：网页问答与摘要、划词提问、联网搜索、浏览历史分析，支持中英双语。"
+  },
+  "actionTitle": {
+    "message": "打开 DeepSeek 助手"
+  },
+  "commandDescription": {
+    "message": "打开 DeepSeek 助手"
+  }
+}
