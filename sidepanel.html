@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepSeek 助手</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 2.6l2.35 6.3 6.3 2.35-6.3 2.35L12 19.9l-2.35-6.3-6.3-2.35 6.3-2.35L12 2.6z" fill="currentColor" stroke="none"/>
+      <path d="M19.2 3.1l.85 2.25 2.25.85-2.25.85-.85 2.25-.85-2.25-2.25-.85 2.25-.85.85-2.25z" fill="currentColor" stroke="none" opacity="0.75"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3 2"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/>
+      <circle cx="15" cy="7" r="2"/>
+      <circle cx="9" cy="12" r="2"/>
+      <circle cx="17" cy="17" r="2"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M5 4.5A1.5 1.5 0 016.5 3H19v15H6.5A1.5 1.5 0 005 19.5V4.5z"/>
+      <path d="M5 19.5A1.5 1.5 0 016.5 21H19M8.5 7.5h6M8.5 11h4"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5S14.4 18.2 12 20.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"/>
+    </symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24">
+      <path d="M12 5.2a3.1 3.1 0 00-5.9 1.1 3 3 0 00-2.2 4.6 3.1 3.1 0 001.4 4.8A3.1 3.1 0 0012 18.8V5.2z"/>
+      <path d="M12 5.2a3.1 3.1 0 015.9 1.1 3 3 0 012.2 4.6 3.1 3.1 0 01-1.4 4.8A3.1 3.1 0 0112 18.8V5.2z"/>
+      <path d="M12 18.8v2.2"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24">
+      <path d="M21 3L10.2 13.8M21 3l-6.6 18-4.2-7.2L3 9.6 21 3z"/>
+    </symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24">
+      <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2"/>
+      <path d="M15 5.5V4a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1.5"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 11.5a8 8 0 10-2.4 5.9M20 4.5v5h-5"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9.5 3.5h5M6.5 7l.8 12.2a1.5 1.5 0 001.5 1.3h6.4a1.5 1.5 0 001.5-1.3L17.5 7M10 11v6M14 11v6"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12M7.5 10.5L12 15l4.5-4.5M4 19.5h16"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
+      <circle cx="12" cy="12" r="2.6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5"/>
+      <path d="M15.5 15.5L21 21"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-9 9"/>
+      <path d="M19 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h5"/>
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 24 24">
+      <circle cx="8" cy="8" r="4.5"/>
+      <path d="M11.2 11.2L21 21M17 17l2-2M14 14l2-2"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 11v5M12 7.8v.2"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"/>
+    </symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24">
+      <path d="M12 4v15M6.5 13.5L12 19l5.5-5.5"/>
+    </symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24">
+      <path d="M9.5 6.5C6.4 7.6 4.5 10 4.5 13.2c0 2.4 1.4 4.3 3.4 4.3 1.8 0 3.1-1.3 3.1-3.1 0-1.7-1.2-2.9-2.8-2.9-.3 0-.6 0-.8.1.4-1.5 1.5-2.7 3-3.4l-.9-1.7zM19.5 6.5c-3.1 1.1-5 3.5-5 6.7 0 2.4 1.4 4.3 3.4 4.3 1.8 0 3.1-1.3 3.1-3.1 0-1.7-1.2-2.9-2.8-2.9-.3 0-.6 0-.8.1.4-1.5 1.5-2.7 3-3.4l-.9-1.7z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M12 3.6L21 20H3L12 3.6z"/>
+      <path d="M12 9.5v4.5M12 17.2v.2"/>
+    </symbol>
+  </svg>
+
+  <div id="app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">DeepSeek</span>
+          <span class="brand-sub">浏览器助手</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <select id="model-select" class="model-select" aria-label="选择模型"></select>
+        <button id="btn-history" class="icon-btn" type="button" title="历史记录" aria-label="历史记录">
+          <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+        </button>
+        <button id="btn-new" class="icon-btn" type="button" title="新对话" aria-label="新对话">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" title="设置" aria-label="设置">
+          <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="api-banner" class="banner hidden">
+      <svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg>
+      <span>尚未配置 DeepSeek API Key</span>
+      <button id="banner-action" class="banner-link" type="button">去设置</button>
+    </div>
+
+    <main id="chat-scroll" class="chat-scroll">
+      <div id="chat-list" class="chat-list"></div>
+    </main>
+
+    <div id="composer-wrap" class="composer-wrap">
+      <button id="scroll-bottom" class="scroll-bottom hidden" type="button" title="回到底部" aria-label="回到底部">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+      </button>
+      <div id="context-bar" class="context-bar hidden"></div>
+      <div class="composer">
+        <textarea id="prompt-input" rows="1" placeholder="向 DeepSeek 提问…" spellcheck="false"></textarea>
+        <div class="composer-toolbar">
+          <div class="toolbar-left">
+            <button id="btn-attach-page" class="tool-btn" type="button" title="附带当前网页内容">
+              <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+            </button>
+            <button id="btn-web-search" class="tool-btn" type="button" title="联网搜索（默认开启）">
+              <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+            </button>
+            <button id="btn-thinking" class="tool-btn" type="button" title="深度思考（默认开启）">
+              <svg class="icon" aria-hidden="true"><use href="#i-brain"></use></svg>
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <span id="input-hint" class="input-hint">Enter 发送</span>
+            <button id="send-btn" class="send-btn" type="button" title="发送" aria-label="发送">
+              <svg class="icon send-icon" aria-hidden="true"><use href="#i-send"></use></svg>
+              <svg class="icon stop-icon" aria-hidden="true"><use href="#i-stop"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="composer-note">内容由 AI 生成，请自行核实 · 数据仅保存在本机</p>
+    </div>
+  </div>
+
+  <div id="history-layer" class="drawer-layer hidden">
+    <div class="scrim" data-close="history"></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="历史记录">
+      <header class="drawer-head">
+        <h2>历史记录</h2>
+        <div class="drawer-head-actions">
+          <button id="btn-clear-history" class="text-btn danger" type="button">清空</button>
+          <button class="icon-btn" type="button" data-close="history" title="关闭" aria-label="关闭">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+      </header>
+      <label class="drawer-search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input id="history-search" type="search" placeholder="搜索对话…" autocomplete="off">
+      </label>
+      <div id="history-list" class="history-list"></div>
+    </aside>
+  </div>
+
+  <div id="settings-layer" class="drawer-layer hidden">
+    <div class="scrim" data-close="settings"></div>
+    <aside class="drawer drawer-settings" role="dialog" aria-modal="true" aria-label="设置">
+      <header class="drawer-head">
+        <h2>设置</h2>
+        <button class="icon-btn" type="button" data-close="settings" title="关闭" aria-label="关闭">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+
+      <div class="drawer-body settings-body">
+        <section class="settings-section">
+          <h3>API 服务</h3>
+          <label class="field">
+            <span class="field-label">
+              API Key
+              <a class="field-link" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取 Key</a>
+            </span>
+            <span class="input-wrap">
+              <input id="api-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+              <button id="btn-toggle-key" class="input-icon" type="button" title="显示 / 隐藏" aria-label="显示或隐藏 API Key">
+                <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+              </button>
+            </span>
+            <span class="field-hint">只保存在本机浏览器存储中，页面内容仅在你主动附带时才会发送给 DeepSeek。</span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">API 地址</span>
+            <input id="base-url-input" type="text" spellcheck="false" placeholder="https://api.deepseek.com">
+            <span class="field-hint">OpenAI 兼容地址，一般保持默认。使用代理域名时浏览器会请求该域名的访问权限。</span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">模型</span>
+            <select id="settings-model-select">
+              <option value="deepseek-flash">deepseek-flash · 极速</option>
+              <option value="deepseek-v4-pro">deepseek-v4-pro · 旗舰</option>
+              <option value="__custom">自定义模型…</option>
+            </select>
+          </label>
+
+          <label id="custom-model-field" class="field hidden">
+            <span class="field-label">自定义模型名称</span>
+            <input id="custom-model-input" type="text" spellcheck="false" placeholder="例如 deepseek-chat">
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h3>生成</h3>
+
+          <div class="field-row">
+            <div>
+              <div class="field-label">深度思考</div>
+              <div class="field-hint">先输出推理过程，再给出答案</div>
+            </div>
+            <label class="switch">
+              <input id="thinking-toggle" type="checkbox">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">思考强度</span>
+            <select id="effort-select">
+              <option value="low">低 · 更快</option>
+              <option value="high">高 · 默认</option>
+              <option value="max">最高 · 最充分</option>
+            </select>
+          </label>
+
+          <div class="field-row">
+            <div>
+              <div class="field-label">默认开启联网搜索</div>
+              <div class="field-hint">使用 DeepSeek 内置搜索与网页阅读，回答附来源</div>
+            </div>
+            <label class="switch">
+              <input id="web-search-toggle" type="checkbox">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">网页上下文长度</span>
+            <select id="max-chars-select">
+              <option value="4000">约 4,000 字符 · 省 Token</option>
+              <option value="8000">约 8,000 字符</option>
+              <option value="15000">约 15,000 字符 · 推荐</option>
+              <option value="30000">约 30,000 字符</option>
+              <option value="60000">约 60,000 字符 · 长文</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h3>外观</h3>
+          <div class="segmented" role="group" aria-label="主题">
+            <button type="button" data-theme-choice="auto">跟随系统</button>
+            <button type="button" data-theme-choice="light">浅色</button>
+            <button type="button" data-theme-choice="dark">深色</button>
+          </div>
+        </section>
+
+        <details class="settings-details">
+          <summary>高级 · 系统提示词</summary>
+          <textarea id="system-prompt-input" rows="7" spellcheck="false"></textarea>
+          <button id="btn-reset-prompt" class="text-btn" type="button">恢复默认</button>
+        </details>
+
+        <section class="settings-section">
+          <h3>数据</h3>
+          <p class="settings-copy">对话、设置和 API Key 都保存在本机。卸载扩展或清除浏览器数据后不可恢复。</p>
+          <div class="data-actions">
+            <button id="btn-export-data" class="btn btn-soft" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              导出历史
+            </button>
+            <button id="btn-clear-data" class="btn btn-danger-soft" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+              清空历史
+            </button>
+          </div>
+          <p class="about">DeepSeek 浏览器助手 v1.0.0 · 非 DeepSeek / Microsoft 官方产品</p>
+        </section>
+
+        <div id="test-result" class="test-result hidden"></div>
+      </div>
+
+      <footer class="drawer-foot">
+        <button id="btn-test" class="btn btn-ghost" type="button">测试连接</button>
+        <button id="btn-save" class="btn btn-primary" type="button">保存设置</button>
+      </footer>
+    </aside>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
